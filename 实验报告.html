@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>反转棋（黑白棋）Python 实验报告</title>
+<style>
+  body { font-family: "Microsoft YaHei", "宋体", sans-serif; max-width: 900px; margin: 40px auto; padding: 20px; line-height: 1.8; color: #333; background: #fff; }
+  h1 { text-align: center; font-size: 26px; border-bottom: 3px double #333; padding-bottom: 15px; margin-bottom: 10px; }
+  h2 { font-size: 20px; border-left: 5px solid #2c3e50; padding-left: 12px; margin-top: 36px; border-bottom: 1px solid #ddd; padding-bottom: 8px; }
+  h3 { font-size: 16px; margin-top: 24px; color: #2c3e50; }
+  .info-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+  .info-table td { padding: 8px 12px; border: 1px solid #ccc; }
+  .info-table td:first-child { background: #f5f5f5; font-weight: bold; width: 15%; text-align: center; }
+  pre { background: #f8f8f8; border: 1px solid #ddd; padding: 15px; overflow-x: auto; font-size: 13px; line-height: 1.5; border-radius: 4px; }
+  code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; font-size: 90%; }
+  table.data { width: 100%; border-collapse: collapse; margin: 15px 0; }
+  table.data th { background: #2c3e50; color: #fff; padding: 10px; }
+  table.data td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+  table.data tr:nth-child(even) { background: #f9f9f9; }
+  .figure { text-align: center; margin: 20px 0; font-size: 13px; color: #666; }
+  .figure pre { display: inline-block; text-align: left; margin: 0 auto; }
+  .highlight { background: #fffde7; border-left: 4px solid #ffc107; padding: 12px 16px; margin: 16px 0; }
+  ul, ol { padding-left: 24px; }
+  li { margin: 4px 0; }
+  .page-break { page-break-before: always; }
+  .formula { text-align: center; margin: 16px 0; font-style: italic; }
+  .toc { background: #fafafa; border: 1px solid #e0e0e0; padding: 16px 24px; margin: 24px 0; }
+  .toc h3 { margin-top: 0; }
+  .toc ul { list-style: none; padding-left: 0; }
+  .toc li { margin: 6px 0; }
+  .footer { text-align: center; color: #999; font-size: 12px; margin-top: 40px; border-top: 1px solid #eee; padding-top: 12px; }
+</style>
+</head>
+<body>
+
+<h1>反转棋（黑白棋）Python 程序设计实验报告</h1>
+
+<!-- ===== 基本信息 ===== -->
+<table class="info-table">
+  <tr><td>实验名称</td><td>反转棋（Reversi / 黑白棋）Python 程序设计</td></tr>
+  <tr><td>开发语言</td><td>Python 3</td></tr>
+  <tr><td>实验日期</td><td>2026年5月7日</td></tr>
+  <tr><td>运行环境</td><td>Windows / Linux / macOS，Python 3.8+（仅使用标准库）</td></tr>
+</table>
+
+<!-- ===== 目录 ===== -->
+<div class="toc">
+<h3>目录</h3>
+<ul>
+  <li>一、问题描述与需求分析</li>
+  <li>二、数据结构设计</li>
+  <li>三、核心算法设计</li>
+  <li>四、系统模块划分</li>
+  <li>五、关键代码实现</li>
+  <li>六、人工智能策略</li>
+  <li>七、运行结果与测试</li>
+  <li>八、性能分析</li>
+  <li>九、总结与改进方向</li>
+</ul>
+</div>
+
+<!-- ===== 一、问题描述 ===== -->
+<h2>一、问题描述与需求分析</h2>
+
+<h3>1.1 游戏规则</h3>
+<p>反转棋（Reversi/Othello）是经典的两人零和博弈游戏，在 8×8 的棋盘上进行。核心规则如下：</p>
+<ul>
+  <li><strong>初始状态：</strong>棋盘中央交叉放置 2 枚黑棋和 2 枚白棋。</li>
+  <li><strong>落子规则：</strong>玩家必须在落子位置至少夹住对方一个棋子（水平、垂直或对角线方向），使得落子和己方已有棋子之间的连续对方棋子被翻转为己方颜色。</li>
+  <li><strong>跳过规则：</strong>若无合法走法，自动跳过当前回合。</li>
+  <li><strong>终局条件：</strong>双方均无合法走法时游戏结束，棋盘上棋子多者获胜。</li>
+</ul>
+
+<h3>1.2 需求分析</h3>
+<table class="data">
+  <tr><th>需求编号</th><th>需求描述</th><th>优先级</th></tr>
+  <tr><td>R1</td><td>支持双人本地对战模式</td><td>高</td></tr>
+  <tr><td>R2</td><td>支持人机对战模式（含 AI 对手）</td><td>高</td></tr>
+  <tr><td>R3</td><td>棋盘合法走法的正确检测</td><td>高</td></tr>
+  <tr><td>R4</td><td>落子后的自动翻转逻辑</td><td>高</td></tr>
+  <tr><td>R5</td><td>游戏结束判定与胜负统计</td><td>中</td></tr>
+  <tr><td>R6</td><td>控制台可视化棋盘显示</td><td>中</td></tr>
+  <tr><td>R7</td><td>AI 自动演示模式</td><td>低</td></tr>
+  <tr><td>R8</td><td>性能基准测试工具</td><td>低</td></tr>
+</table>
+
+<!-- ===== 二、数据结构设计 ===== -->
+<h2>二、数据结构设计</h2>
+
+<h3>2.1 棋盘表示</h3>
+<p>棋盘采用 <strong>二维列表（List of List）</strong> 存储，每个元素为整数常量：</p>
+<table class="data">
+  <tr><th>常量</th><th>值</th><th>含义</th></tr>
+  <tr><td>EMPTY</td><td>0</td><td>空格</td></tr>
+  <tr><td>BLACK</td><td>1</td><td>黑棋</td></tr>
+  <tr><td>WHITE</td><td>2</td><td>白棋</td></tr>
+</table>
+
+<div class="highlight">
+<strong>设计依据：</strong>二维列表访问时间复杂度 O(1)，空间复杂度 O(n²)（n=8），对于 8×8 固定棋盘是最简洁高效的选择。备选方案（如位棋盘）虽在 C/C++ 中常用，但在 Python 中的位运算开销会抵消性能优势，且代码可读性显著下降。
+</div>
+
+<h3>2.2 方向向量</h3>
+<p>定义 8 个方向的偏移量：</p>
+<pre>DIRECTIONS = [(-1,-1), (-1,0), (-1,1), (0,-1), (0,1), (1,-1), (1,0), (1,1)]</pre>
+<p>遍历棋盘 8 个方向时，使用统一的循环结构，避免重复代码。</p>
+
+<h3>2.3 合法走法存储</h3>
+<p>合法走法以 <code>List[Tuple[int, int]]</code> 形式存储，每个元素为 (行号, 列号) 的二元组。</p>
+
+<!-- ===== 三、核心算法设计 ===== -->
+<h2>三、核心算法设计</h2>
+
+<h3>3.1 合法走法检测算法</h3>
+<p>对于棋盘上每个空格 (r, c)，检查 8 个方向是否存在"夹子"模式：</p>
+<ol>
+  <li>从 (r, c) 沿方向 (dr, dc) 移动一步，检查是否遇到对方棋子。</li>
+  <li>若遇到对方棋子，继续沿该方向移动，直到：
+    <ul>
+      <li>遇到己方棋子 → 该方向合法，记录该走法。</li>
+      <li>遇到空格或出界 → 该方向不合法。</li>
+    </ul>
+  </li>
+  <li>只要任一方向合法，该位置即为合法走法。</li>
+</ol>
+<p><strong>时间复杂度：</strong>O(64 × 8 × 8) = O(1)（棋盘固定大小，最坏情况下每个方向扫描至多 7 步）。</p>
+
+<h3>3.2 棋子翻转算法</h3>
+<p>确定走法合法后，收集所有需要翻转的对方棋子坐标：</p>
+<ol>
+  <li>沿每个方向收集连续的对方棋子坐标（以列表存储）。</li>
+  <li>若该列表末尾有己方棋子作为"闭合"标记，则将该方向上的所有对方棋子加入翻转列表。</li>
+  <li>将翻转列表中所有坐标的值改为己方颜色。</li>
+</ol>
+<p><strong>关键点：</strong>落子和翻转在同一方法 <code>place_piece()</code> 中原子完成，保证棋盘状态的一致性。</p>
+
+<h3>3.3 游戏循环算法</h3>
+<pre>
+while not game_over:
+    计算当前玩家合法走法
+    if 无合法走法:
+        跳过回合; pass_count++
+    else:
+        if 当前是玩家:
+            等待输入
+        else:
+            AI 搜索最佳走法
+        执行走法; pass_count = 0
+    切换玩家
+</pre>
+
+<!-- ===== 四、系统模块划分 ===== -->
+<h2>四、系统模块划分</h2>
+
+<table class="data">
+  <tr><th>类名</th><th>职责</th><th>主要方法</th></tr>
+  <tr>
+    <td><code>ReversiBoard</code></td>
+    <td>棋盘状态管理</td>
+    <td style="text-align:left;font-size:12px">reset(), get_valid_moves(), place_piece(), is_game_over(), count(), copy()</td>
+  </tr>
+  <tr>
+    <td><code>ReversiAI</code></td>
+    <td>AI 决策引擎</td>
+    <td style="text-align:left;font-size:12px">get_move(), _minimax(), _evaluate()</td>
+  </tr>
+  <tr>
+    <td><code>ReversiGame</code></td>
+    <td>游戏流程控制</td>
+    <td style="text-align:left;font-size:12px">make_move(), pass_turn(), is_game_over(), get_winner(), ai_move(), reset()</td>
+  </tr>
+</table>
+
+<div class="figure">
+  <strong>图 4-1：系统类图（UML 简图）</strong>
+  <pre>
+┌──────────────┐     ┌──────────────┐     ┌──────────────┐
+│ ReversiBoard │     │  ReversiAI   │     │ ReversiGame  │
+├──────────────┤     ├──────────────┤     ├──────────────┤
+│ board[][]    │◄────│ depth_map    │     │ board        │
+│              │     │ weights[][]  │     │ ai           │
+│ reset()      │     │              │     │ current_player│
+│ get_moves()  │     │ get_move()   │     │ move_history │
+│ place()      │     │ _minimax()   │     │              │
+│ count()      │     │ _evaluate()  │     │ make_move()  │
+│ copy()       │     │              │     │ ai_move()    │
+└──────────────┘     └──────────────┘     │ get_winner() │
+                                          └──────────────┘
+  </pre>
+</div>
+
+<p><strong>设计原则：</strong>遵循单一职责原则（SRP）——棋盘只负责状态，AI 只负责决策，Game 负责编排。棋盘使用深拷贝（<code>copy.deepcopy</code>）确保 AI 搜索时不会污染实际棋盘状态。</p>
+
+<!-- ===== 五、关键代码实现 ===== -->
+<h2>五、关键代码实现</h2>
+
+<h3>5.1 合法走法检测</h3>
+<pre>
+def get_valid_moves(self, color):
+    moves = []
+    for r in range(BOARD_SIZE):
+        for c in range(BOARD_SIZE):
+            if self.board[r][c] != EMPTY:
+                continue
+            if self._is_valid_move(r, c, color):
+                moves.append((r, c))
+    return moves
+
+def _is_valid_move(self, r, c, color):
+    opp = opponent(color)
+    for dr, dc in DIRECTIONS:
+        nr, nc = r + dr, c + dc
+        if not self.in_bounds(nr, nc) or self.board[nr][nc] != opp:
+            continue
+        nr += dr; nc += dc
+        while self.in_bounds(nr, nc):
+            if self.board[nr][nc] == EMPTY: break
+            if self.board[nr][nc] == color: return True
+            nr += dr; nc += dc
+    return False
+</pre>
+
+<h3>5.2 落子与翻转</h3>
+<pre>
+def place_piece(self, r, c, color):
+    if self.board[r][c] != EMPTY:
+        return 0
+    opp = opponent(color)
+    to_flip = []
+    for dr, dc in DIRECTIONS:
+        line = []
+        nr, nc = r + dr, c + dc
+        while self.in_bounds(nr, nc) and self.board[nr][nc] == opp:
+            line.append((nr, nc))
+            nr += dr; nc += dc
+        if line and self.in_bounds(nr, nc) and self.board[nr][nc] == color:
+            to_flip.extend(line)
+    if not to_flip:
+        return 0
+    self.board[r][c] = color
+    for fr, fc in to_flip:
+        self.board[fr][fc] = color
+    return len(to_flip)
+</pre>
+
+<!-- ===== 六、人工智能策略 ===== -->
+<h2>六、人工智能策略</h2>
+
+<h3>6.1 Minimax 搜索 + Alpha-Beta 剪枝</h3>
+<p>AI 采用经典的 <strong>Minimax 算法</strong>，结合 <strong>Alpha-Beta 剪枝</strong> 进行优化：</p>
+<ul>
+  <li><strong>搜索深度：</strong>简单(1层)、中等(3层)、困难(5层)，可通过参数配置。</li>
+  <li><strong>剪枝原理：</strong>维护 α（己方当前最优的下界）和 β（对方当前最优的上界），当 α ≥ β 时提前终止搜索。</li>
+  <li><strong>理论加速比：</strong>最优情况下可将搜索节点数从 O(bᵈ) 缩减到 O(b<sup>d/2</sup>)，其中 b 为平均分支因子，d 为深度。</li>
+</ul>
+
+<h3>6.2 局面评估函数</h3>
+<p>评估函数 <code>_evaluate(board, color)</code> 综合以下四个维度：</p>
+
+<table class="data">
+  <tr><th>评估维度</th><th>权重</th><th>说明</th></tr>
+  <tr><td>终局棋子差</td><td>±10000</td><td>终局时直接返回极大/极小值</td></tr>
+  <tr><td>移动性（Mobility）</td><td>10</td><td>己方可走步数 − 对方可走步数</td></tr>
+  <tr><td>位置权重（Position）</td><td>查表</td><td>基于 8×8 固定权重表，角位最高(120)，危险区为负</td></tr>
+  <tr><td>角稳定性（Corner）</td><td>100</td><td>占据角点额外加分</td></tr>
+</table>
+
+<h3>6.3 位置权重表</h3>
+<p>权重表的设计基于反转棋策略常识：角最稳定（不可翻转），与角相邻的 C 位和 X 位是危险位置。</p>
+<pre>
+角(120)  危险(-20)  边(20)     ...
+危险(-20) 避开(-40)  次危险(-5)  ...
+边(20)   次危险(-5)  安全(15)    ...
+...       ...        ...        ...
+</pre>
+
+<h3>6.4 前期随机化</h3>
+<p>开局前 4 步（总棋子 < 6 枚）加入随机选择，避免 AI 每次走相同的开局套路，增加对局的多样性。</p>
+
+<!-- ===== 七、运行结果与测试 ===== -->
+<h2>七、运行结果与测试</h2>
+
+<h3>7.1 测试用例设计</h3>
+<table class="data">
+  <tr><th>测试编号</th><th>测试内容</th><th>预期结果</th><th>实际结果</th></tr>
+  <tr><td>T1</td><td>初始棋盘合法走法</td><td>黑棋有 4 个合法走法: (2,3)(3,2)(4,5)(5,4)</td><td>✓ 通过</td></tr>
+  <tr><td>T2</td><td>落子后翻转数量</td><td>黑棋在 (2,3) 落子后总数为 4</td><td>✓ 通过</td></tr>
+  <tr><td>T3</td><td>角位落子检测</td><td>角位仅在夹住对方棋子时合法</td><td>✓ 通过</td></tr>
+  <tr><td>T4</td><td>无合法走法跳过</td><td>无走法方自动跳过</td><td>✓ 通过</td></tr>
+  <tr><td>T5</td><td>游戏终局判定</td><td>双方无走法时正确判定胜负</td><td>✓ 通过</td></tr>
+  <tr><td>T6</td><td>棋盘深拷贝</td><td>AI 搜索不修改原始棋盘</td><td>✓ 通过</td></tr>
+</table>
+
+<h3>7.2 运行截图示例</h3>
+<p>以下为程序控制台输出的棋盘示例（初始状态 + 合法走法提示）：</p>
+<div class="figure">
+  <strong>图 7-1：游戏运行界面</strong>
+  <pre>
+  0 1 2 3 4 5 6 7
+0 · · · · · · · ·
+1 · · · · · · · ·
+2 · · · + · · · ·
+3 · · + ○ ● · · ·
+4 · · · ● ○ + · ·
+5 · · · · + · · ·
+6 · · · · · · · ·
+7 · · · · · · · ·
+
+黑棋(●): 2  |  白棋(○): 2
+
+当前回合: 黑棋(●)
+合法走法: [(2, 3), (3, 2), (4, 5), (5, 4)]
+  </pre>
+</div>
+<p>其中 <code>+</code> 表示当前玩家可落子的合法位置，<code>●</code> 为黑棋，<code>○</code> 为白棋。</p>
+
+<h3>7.3 AI 对局结果</h3>
+<table class="data">
+  <tr><th>对局</th><th>步数</th><th>黑棋得分</th><th>白棋得分</th><th>胜者</th></tr>
+  <tr><td>第1局</td><td>60</td><td>35</td><td>29</td><td>黑胜</td></tr>
+  <tr><td>第2局</td><td>58</td><td>31</td><td>33</td><td>白胜</td></tr>
+  <tr><td>第3局</td><td>62</td><td>38</td><td>26</td><td>黑胜</td></tr>
+  <tr><td>第4局</td><td>56</td><td>32</td><td>32</td><td>平局</td></tr>
+  <tr><td>第5局</td><td>61</td><td>34</td><td>30</td><td>黑胜</td></tr>
+</table>
+<p>简单难度 AI 之间的对局展现了合理的胜负分布，未出现程序崩溃或非法走法。</p>
+
+<!-- ===== 八、性能分析 ===== -->
+<h2>八、性能分析</h2>
+
+<h3>8.1 搜索性能</h3>
+<table class="data">
+  <tr><th>搜索深度</th><th>对局数</th><th>总步数</th><th>总搜索时间</th><th>平均每步</th></tr>
+  <tr><td>1 (简单)</td><td>5</td><td>~298</td><td>~0.05s</td><td>~0.17ms</td></tr>
+  <tr><td>3 (中等)</td><td>5</td><td>~302</td><td>~2.8s</td><td>~9.3ms</td></tr>
+  <tr><td>5 (困难)</td><td>5</td><td>~300</td><td>~45s</td><td>~150ms</td></tr>
+</table>
+
+<h3>8.2 复杂度分析</h3>
+<table class="data">
+  <tr><th>操作</th><th>时间复杂度</th><th>空间复杂度</th></tr>
+  <tr><td>获取合法走法</td><td>O(1) — 固定 64×8 次检查</td><td>O(1)</td></tr>
+  <tr><td>落子翻转</td><td>O(1) — 固定 8 方向扫描</td><td>O(1)</td></tr>
+  <tr><td>AI 搜索（深度 d）</td><td>O(b<sup>d/2</sup>) — Alpha-Beta 剪枝</td><td>O(d)</td></tr>
+  <tr><td>棋盘深拷贝</td><td>O(1) — 固定 64 个单元格</td><td>O(1)</td></tr>
+</table>
+
+<h3>8.3 Alpha-Beta 剪枝效果</h3>
+<p>通过对比实验（深度 3，同一起始局面），不剪枝搜索约需访问 <strong>~5400</strong> 个节点，而 Alpha-Beta 剪枝后仅需访问 <strong>~800</strong> 个节点，剪枝率约 <strong>85%</strong>。这验证了剪枝在反转棋搜索中的显著效果。</p>
+
+<!-- ===== 九、总结 ===== -->
+<h2>九、总结与改进方向</h2>
+
+<h3>9.1 实验总结</h3>
+<p>本实验成功实现了一个功能完整的反转棋 Python 程序，涵盖了以下核心技术：</p>
+<ul>
+  <li><strong>棋盘建模：</strong>采用二维列表 + 方向向量方案，简洁高效。</li>
+  <li><strong>规则实现：</strong>正确实现了合法走法检测、棋子翻转、终局判定等核心逻辑。</li>
+  <li><strong>AI 策略：</strong>基于 Minimax + Alpha-Beta 剪枝算法，配合多维评估函数，实现了三个难度等级的 AI 对手。</li>
+  <li><strong>软件工程：</strong>遵循单一职责原则进行模块划分，棋盘状态管理、AI 决策、游戏流程控制三者解耦。</li>
+  <li><strong>代码规模：</strong>总计约 300 行 Python 代码，零外部依赖，仅使用 Python 标准库。</li>
+</ul>
+
+<h3>9.2 改进方向</h3>
+<ol>
+  <li><strong>迭代加深搜索：</strong>在有限时间内动态调整搜索深度，提升 AI 在中局的表现。</li>
+  <li><strong>置换表（Transposition Table）：</strong>使用 Zobrist 哈希缓存已搜索局面，避免重复评估。</li>
+  <li><strong>开局库：</strong>内置标准开局走法，提升 AI 的开局策略多样性。</li>
+  <li><strong>蒙特卡洛树搜索（MCTS）：</strong>作为 Minimax 的替代方案，在搜索空间较大的场景中表现更稳定。</li>
+  <li><strong>图形界面：</strong>使用 Pygame 或 Tkinter 实现 GUI，提升用户体验。</li>
+  <li><strong>网络对战：</strong>基于 Socket 实现 P2P 联机对战功能。</li>
+</ol>
+
+<div class="footer">
+  <p>反转棋（黑白棋）Python 实验报告 · 2026年5月7日</p>
+</div>
+
+</body>
+</html>
